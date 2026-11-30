@@ -19,6 +19,7 @@ import pytest
 
 from naive import (
     naive_batch,
+    naive_chain_exclusive_ifs,
     naive_convert_to_instance_method,
     naive_extract_constant,
     naive_extract_generator,
@@ -77,6 +78,7 @@ NAIVE_IMPLEMENTATIONS: dict[str, Callable[[Workspace, Any], dict[str, str]]] = {
     "move-to-module": naive_move_to_module,
     "unroll-loop": naive_unroll_loop,
     "simplify-constant-condition": naive_simplify_constant_condition,
+    "chain-exclusive-ifs": naive_chain_exclusive_ifs,
     "convert-to-instance-method": naive_convert_to_instance_method,
     "extract-constant": naive_extract_constant,
     "inline-function": naive_inline_function,

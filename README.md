@@ -112,6 +112,12 @@ See [docs/unroll-loop.md](docs/unroll-loop.md).
 Replaces an `if` statement or `elif` clause whose condition is made of literals, such as `if 1 == 1:`, with the branch that runs.
 See [docs/simplify-constant-condition.md](docs/simplify-constant-condition.md).
 
+
+### Chain exclusive ifs
+
+Joins an `if` statement with the next one into an `if` / `elif` chain, when both compare one local variable with different literals.
+See [docs/chain-exclusive-ifs.md](docs/chain-exclusive-ifs.md).
+
 ### Convert to instance method
 
 Makes a module-level function a method of the class whose `self` every call passes, the reverse of Move to module level.
