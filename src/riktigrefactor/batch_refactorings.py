@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from riktigrefactor.chain_exclusive_ifs import chain_exclusive_ifs
 from riktigrefactor.convert_to_instance_method import convert_to_instance_method
 from riktigrefactor.extract_constant import extract_constant
 from riktigrefactor.extract_iife import extract_iife
@@ -12,6 +13,7 @@ from riktigrefactor.inline_function import inline_function
 from riktigrefactor.inline_variable import inline_variable
 from riktigrefactor.move_to_module_level import move_to_module_level
 from riktigrefactor.protocol import (
+    ChainExclusiveIfsRequest,
     ConvertToInstanceMethodRequest,
     ExtractConstantRequest,
     ExtractIifeRequest,
@@ -25,6 +27,7 @@ from riktigrefactor.protocol import (
     Result,
     ReturnFromEachBranchRequest,
     UnrollLoopRequest,
+    allow_custom_equality_from_options,
     allow_open_class_from_options,
     inline_function_options_from,
     locations_from_json,
@@ -95,6 +98,12 @@ BATCH_REFACTORINGS: dict[str, BatchRefactoring] = {
             location.file, location.start, *inline_function_options_from(options), location.selection_pattern
         ),
         inline_function,
+    ),
+    "chain-exclusive-ifs": BatchRefactoring(
+        lambda location, options: ChainExclusiveIfsRequest(
+            location.file, location.start, allow_custom_equality_from_options(options), location.selection_pattern
+        ),
+        chain_exclusive_ifs,
     ),
     "inline-variable": _at_cursor(InlineVariableRequest, inline_variable),
     "move-to-module-level": _at_cursor(MoveToModuleLevelRequest, move_to_module_level),

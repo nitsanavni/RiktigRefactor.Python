@@ -10,6 +10,7 @@ from pathlib import Path
 
 from riktigrefactor import markers
 from riktigrefactor.batch import BatchRequestError, BatchResult, BatchStatus, parse_actions, run_batch
+from riktigrefactor.chain_exclusive_ifs import chain_exclusive_ifs
 from riktigrefactor.convert_to_instance_method import convert_to_instance_method
 from riktigrefactor.diff import unified_diff
 from riktigrefactor.extract_constant import extract_constant
@@ -20,6 +21,7 @@ from riktigrefactor.inline_variable import inline_variable
 from riktigrefactor.move_to_module_level import move_to_module_level
 from riktigrefactor.protocol import (
     ALL_DYNAMIC_ACCESSES,
+    ChainExclusiveIfsRequest,
     ConvertToInstanceMethodRequest,
     DynamicAccess,
     ExtractConstantRequest,
@@ -150,6 +152,14 @@ def build_argument_parser() -> argparse.ArgumentParser:
     add_cursor_command(
         "replace-parameter-with-value", "drop a parameter that every call passes the same literal, assigning it in the body"
     )
+    chain_command = add_cursor_command(
+        "chain-exclusive-ifs", "join an if statement with the next one into an if/elif chain when at most one can be true"
+    )
+    chain_command.add_argument(
+        "--allow-custom-equality",
+        action="store_true",
+        help="chain even if the variable might hold an object with its own __eq__; this can change behavior",
+    )
     add_cursor_command("unroll-loop", "replace a small for loop over literal values with a copy of its body per value")
     inline_function_command = add_cursor_command("inline-function", "replace a call of a function with its body")
     inline_function_command.add_argument(
@@ -250,6 +260,11 @@ def _run(arguments: argparse.Namespace) -> tuple[Workspace, Workspace, Result]:
             file, selection_start, arguments.receiver, arguments.allow_open_class, arguments.selection_pattern
         )
         result = convert_to_instance_method(convert_request, workspace)
+    elif arguments.command == "chain-exclusive-ifs":
+        chain_request = ChainExclusiveIfsRequest(
+            file, selection_start, arguments.allow_custom_equality, arguments.selection_pattern
+        )
+        result = chain_exclusive_ifs(chain_request, workspace)
     elif arguments.command == "extract-constant":
         also = tuple(Location(file, *_parse_range(text)) for text in arguments.also or ())
         constant_request = ExtractConstantRequest(

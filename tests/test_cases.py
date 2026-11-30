@@ -19,6 +19,7 @@ import pytest
 
 from naive import (
     naive_batch,
+    naive_chain_exclusive_ifs,
     naive_convert_to_instance_method,
     naive_extract_constant,
     naive_extract_iife,
@@ -35,6 +36,7 @@ from naive import (
 from program_runner import run_program
 from riktigrefactor import markers
 from riktigrefactor.batch import BatchStatus, parse_actions, run_batch
+from riktigrefactor.chain_exclusive_ifs import chain_exclusive_ifs
 from riktigrefactor.convert_to_instance_method import convert_to_instance_method
 from riktigrefactor.extract_constant import extract_constant
 from riktigrefactor.extract_iife import extract_iife
@@ -43,6 +45,7 @@ from riktigrefactor.inline_function import inline_function
 from riktigrefactor.inline_variable import inline_variable
 from riktigrefactor.move_to_module_level import move_to_module_level
 from riktigrefactor.protocol import (
+    ChainExclusiveIfsRequest,
     ConvertToInstanceMethodRequest,
     ExtractConstantRequest,
     ExtractIifeRequest,
@@ -58,6 +61,7 @@ from riktigrefactor.protocol import (
     ReturnFromEachBranchRequest,
     Success,
     UnrollLoopRequest,
+    allow_custom_equality_from_options,
     allow_open_class_from_options,
     allowed_dynamic_accesses_from_options,
     inline_function_options_from,
@@ -133,6 +137,13 @@ REFACTORINGS = {
         lambda file, selection, options: UnrollLoopRequest(file, selection.start),
         unroll_loop,
         naive_unroll_loop,
+    ),
+    "chain-exclusive-ifs": RefactoringUnderTest(
+        lambda file, selection, options: ChainExclusiveIfsRequest(
+            file, selection.start, allow_custom_equality_from_options(options)
+        ),
+        chain_exclusive_ifs,
+        naive_chain_exclusive_ifs,
     ),
     "convert-to-instance-method": RefactoringUnderTest(
         lambda file, selection, options: ConvertToInstanceMethodRequest(
