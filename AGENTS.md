@@ -30,6 +30,7 @@ Edits are text-span replacements computed from `ast` positions, so trivia outsid
 - `extract_constant.py`: Extract Constant.
 - `extract_variable.py`: Extract Variable.
 - `inline_function.py`: Inline Function.
+- `split_variable.py`: Split Variable.
 - `cli.py`: the `riktig-py` command; `markers.py`: test selection markers; `diff.py`: unified diffs.
 
 Decisions already made:
