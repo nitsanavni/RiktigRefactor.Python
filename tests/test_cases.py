@@ -30,6 +30,7 @@ from naive import (
     naive_rename,
     naive_replace_parameter_with_value,
     naive_return_from_each_branch,
+    naive_split_variable,
     naive_unroll_loop,
 )
 from program_runner import run_program
@@ -56,6 +57,7 @@ from riktigrefactor.protocol import (
     ReplaceParameterWithValueRequest,
     Result,
     ReturnFromEachBranchRequest,
+    SplitVariableRequest,
     Success,
     UnrollLoopRequest,
     allow_open_class_from_options,
@@ -67,6 +69,7 @@ from riktigrefactor.remove_dead_assignment import remove_dead_assignment
 from riktigrefactor.rename import rename
 from riktigrefactor.replace_parameter_with_value import replace_parameter_with_value
 from riktigrefactor.return_from_each_branch import return_from_each_branch
+from riktigrefactor.split_variable import split_variable
 from riktigrefactor.unroll_loop import unroll_loop
 from riktigrefactor.workspace import Workspace
 
@@ -118,6 +121,11 @@ REFACTORINGS = {
         lambda file, selection, options: InlineVariableRequest(file, selection.start),
         inline_variable,
         naive_inline_variable,
+    ),
+    "split-variable": RefactoringUnderTest(
+        lambda file, selection, options: SplitVariableRequest(file, selection.start, options["newName"]),
+        split_variable,
+        naive_split_variable,
     ),
     "return-from-each-branch": RefactoringUnderTest(
         lambda file, selection, options: ReturnFromEachBranchRequest(file, selection.start),

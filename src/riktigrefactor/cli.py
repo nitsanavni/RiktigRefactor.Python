@@ -36,6 +36,7 @@ from riktigrefactor.protocol import (
     ReplaceParameterWithValueRequest,
     Result,
     ReturnFromEachBranchRequest,
+    SplitVariableRequest,
     Success,
     UnrollLoopRequest,
     to_json,
@@ -44,6 +45,7 @@ from riktigrefactor.remove_dead_assignment import remove_dead_assignment
 from riktigrefactor.replace_parameter_with_value import replace_parameter_with_value
 from riktigrefactor.rename import rename
 from riktigrefactor.return_from_each_branch import return_from_each_branch
+from riktigrefactor.split_variable import split_variable
 from riktigrefactor.unroll_loop import unroll_loop
 from riktigrefactor.workspace import Workspace
 
@@ -136,6 +138,10 @@ def build_argument_parser() -> argparse.ArgumentParser:
 
     add_cursor_command("move-to-module-level", "move a nested function that captures nothing to module level")
     add_cursor_command("inline-variable", "replace a variable that is assigned once with its value")
+    split_command = add_cursor_command(
+        "split-variable", "give one assignment of a variable, and the reads that only it reaches, a new name"
+    )
+    split_command.add_argument("--new-name", required=True)
     convert_command = add_cursor_command(
         "convert-to-instance-method", "make a module-level function a method of the class whose self its calls pass"
     )
@@ -267,6 +273,9 @@ def _run(arguments: argparse.Namespace) -> tuple[Workspace, Workspace, Result]:
             file, selection_start, arguments.inline_all, new_local_names, arguments.selection_pattern
         )
         result = inline_function(inline_request, workspace)
+    elif arguments.command == "split-variable":
+        split_request = SplitVariableRequest(file, selection_start, arguments.new_name, arguments.selection_pattern)
+        result = split_variable(split_request, workspace)
     elif arguments.command == "extract-iife":
         extract_request = ExtractIifeRequest(file, selection_start, selection_end, arguments.selection_pattern)
         result = extract_iife(extract_request, workspace)

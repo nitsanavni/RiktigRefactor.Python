@@ -24,6 +24,7 @@ from riktigrefactor.protocol import (
     ReplaceParameterWithValueRequest,
     Result,
     ReturnFromEachBranchRequest,
+    SplitVariableRequest,
     UnrollLoopRequest,
     allow_open_class_from_options,
     inline_function_options_from,
@@ -32,6 +33,7 @@ from riktigrefactor.protocol import (
 from riktigrefactor.remove_dead_assignment import remove_dead_assignment
 from riktigrefactor.replace_parameter_with_value import replace_parameter_with_value
 from riktigrefactor.return_from_each_branch import return_from_each_branch
+from riktigrefactor.split_variable import split_variable
 from riktigrefactor.unroll_loop import unroll_loop
 from riktigrefactor.workspace import Workspace
 
@@ -95,6 +97,12 @@ BATCH_REFACTORINGS: dict[str, BatchRefactoring] = {
             location.file, location.start, *inline_function_options_from(options), location.selection_pattern
         ),
         inline_function,
+    ),
+    "split-variable": BatchRefactoring(
+        lambda location, options: SplitVariableRequest(
+            location.file, location.start, _required_name(options, "newName"), location.selection_pattern
+        ),
+        split_variable,
     ),
     "inline-variable": _at_cursor(InlineVariableRequest, inline_variable),
     "move-to-module-level": _at_cursor(MoveToModuleLevelRequest, move_to_module_level),
