@@ -131,3 +131,50 @@ def test_a_split_and_a_rename_to_the_same_name_conflict():
     )
     assert statuses(result) == ["refused", "success"]
     assert result.actions[0].result.reasons[0].code == "batch-semantic-conflict"
+
+
+UNROLLED = (
+    "def score(first, second):\n"
+    "    result = ''\n"
+    "    if 1 == 1:\n"
+    "        points = first\n"
+    "    else:\n"
+    "        result += '-'\n"
+    "        points = second\n"
+    "    result += str(points)\n"
+    "    if 2 == 1:\n"
+    "        points = first\n"
+    "    else:\n"
+    "        result += '-'\n"
+    "        points = second\n"
+    "    result += str(points)\n"
+    "    return result\n"
+    "\n"
+    "\n"
+    "assert score(1, 3) == '1-3'\n"
+)
+
+
+def test_constant_conditions_simplify_together_with_a_rename_inside_the_kept_branches():
+    result, new_program = run_and_execute(
+        UNROLLED,
+        [
+            request("simplify-constant-condition", (3, 5)),
+            request("simplify-constant-condition", (9, 5)),
+            request("rename", (4, 9), newName="score_points"),
+        ],
+    )
+    assert statuses(result) == ["success", "success", "success"]
+    assert new_program == (
+        "def score(first, second):\n"
+        "    result = ''\n"
+        "    score_points = first\n"
+        "    result += str(score_points)\n"
+        "    result += '-'\n"
+        "    score_points = second\n"
+        "    result += str(score_points)\n"
+        "    return result\n"
+        "\n"
+        "\n"
+        "assert score(1, 3) == '1-3'\n"
+    )

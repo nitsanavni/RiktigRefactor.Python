@@ -287,6 +287,10 @@ def excluded_paths_from_options(options: dict[str, Any]) -> tuple[str, ...]:
     return tuple(excluded)
 
 
+class SimplifyConstantConditionRequest(CursorRequest):
+    refactoring = "simplify-constant-condition"
+
+
 @dataclass(frozen=True)
 class ConvertToInstanceMethodRequest:
     file: str
