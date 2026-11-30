@@ -54,7 +54,7 @@ Refactorings add their own codes to the table, each prefixed with the refactorin
 | `branch-does-not-assign` | Return from each branch: a branch of the `if`, `elif`, and `else` chain does not end with `name = value`, or there is no `else`. |
 | `variable-used-in-nested-scope` | Return from each branch: a nested function, lambda, class, or comprehension uses the variable. |
 | `return-inside-try-or-with` | Return from each branch: the `if` statement is inside a `try` or `with` statement, which runs code after the return. |
-| `comment-would-be-lost` | Return from each branch: the `return name` statement has a comment. Extract Constant: an additional occurrence contains a comment. Inline Function with `inlineAll`: deleting the `def` would delete a docstring or a comment that inlining does not copy, or would leave a comment that was right above it. |
+| `comment-would-be-lost` | Return from each branch: the `return name` statement has a comment. Extract Constant: an additional occurrence contains a comment. Inline Function with `inlineAll`: deleting the `def` would delete a docstring or a comment that inlining does not copy, or would leave a comment that was right above it. Simplify constant condition: a comment is on a line that would be removed: the header, the `else:` line, or the branch that does not run. |
 | `not-a-parameter` | Replace parameter with value: the cursor is not on a parameter of a function defined with `def`. |
 | `parameter-not-removable` | Replace parameter with value: the parameter is `*args` or `**kwargs`, has a default or an annotation, the function has `*args` or `**kwargs`, removing it would leave a lone `*` or `/` or would touch a comment or line continuation, or the body does not start on a line of its own. |
 | `calls-not-traced` | Replace parameter with value: the function may be called where the tool cannot see it: it is a method, a lambda, decorated, bound more than once, used as a value, or reachable by its spelling. |
@@ -67,6 +67,15 @@ Refactorings add their own codes to the table, each prefixed with the refactorin
 | `loop-break-or-continue` | Unroll loop: a `break` or `continue` belongs to the loop. |
 | `loop-body-not-supported` | Unroll loop: the loop has a `global` or `nonlocal` declaration, or an annotated assignment outside a function. |
 | `loop-layout-not-supported` | Unroll loop: the loop shares a line, its header or `else:` is not alone on one line or has a comment, its body starts on the header's line, or its body's indentation does not extend the loop's. |
+| `not-an-if-statement` | Simplify constant condition: the cursor is not on the header of an `if` statement or an `elif` clause. |
+| `condition-not-constant` | Simplify constant condition: the condition is not made only of literals (numbers, strings, bytes, `True`, `False`, `None`, and signed numbers), `not`, `and`, `or`, and `==`, `!=`, `<`, `<=`, `>`, `>=` between literals of the same kind (numbers, strings, bytes, or `None`). |
+| `condition-raises` | Simplify constant condition: evaluating the condition raises, such as `None < None`. |
+| `if-layout-not-supported` | Simplify constant condition: a block starts on the line of its `if`, `elif`, or `else:`, or is not indented more than the statement. |
+| `dropped-code-changes-scopes` | Simplify constant condition: the code that would be removed is what makes a name that is left local, global, or a variable of an enclosing function (an assignment, import, `del`, `global`, or `nonlocal`). |
+| `function-kind-would-change` | Simplify constant condition: the code that would be removed has the only `yield` of a function, so it would stop being a generator. |
+| `class-cell-would-change` | Simplify constant condition: the code that would be removed is what makes a class body create `__class__` (zero-argument `super()` or `__class__` in a method) or `__classdict__` (an annotation scope), which the metaclass receives. |
+| `dropped-annotation` | Simplify constant condition: the code that would be removed has an annotated assignment in a module or class body, whose presence alone sets up the annotations. |
+| `docstring-would-change` | Simplify constant condition: a string would become the first statement of a module, class, or function body, and so its docstring. |
 | `not-a-module-function` | Convert to instance method: the cursor is not on a function defined once with `def` at the top level of the file. |
 | `receiver-not-first-parameter` | Convert to instance method: the receiver is not the function's first positional parameter, or it has a default. |
 | `definition-changes-in-class` | Convert to instance method: a decorator, annotation, type parameter, non-constant default, private name, `super`, or `__class__` would behave differently in the class body. |

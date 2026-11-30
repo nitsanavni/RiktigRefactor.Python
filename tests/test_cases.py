@@ -30,6 +30,7 @@ from naive import (
     naive_rename,
     naive_replace_parameter_with_value,
     naive_return_from_each_branch,
+    naive_simplify_constant_condition,
     naive_unroll_loop,
 )
 from program_runner import run_program
@@ -56,6 +57,7 @@ from riktigrefactor.protocol import (
     ReplaceParameterWithValueRequest,
     Result,
     ReturnFromEachBranchRequest,
+    SimplifyConstantConditionRequest,
     Success,
     UnrollLoopRequest,
     allow_open_class_from_options,
@@ -67,6 +69,7 @@ from riktigrefactor.remove_dead_assignment import remove_dead_assignment
 from riktigrefactor.rename import rename
 from riktigrefactor.replace_parameter_with_value import replace_parameter_with_value
 from riktigrefactor.return_from_each_branch import return_from_each_branch
+from riktigrefactor.simplify_constant_condition import simplify_constant_condition
 from riktigrefactor.unroll_loop import unroll_loop
 from riktigrefactor.workspace import Workspace
 
@@ -133,6 +136,11 @@ REFACTORINGS = {
         lambda file, selection, options: UnrollLoopRequest(file, selection.start),
         unroll_loop,
         naive_unroll_loop,
+    ),
+    "simplify-constant-condition": RefactoringUnderTest(
+        lambda file, selection, options: SimplifyConstantConditionRequest(file, selection.start),
+        simplify_constant_condition,
+        naive_simplify_constant_condition,
     ),
     "convert-to-instance-method": RefactoringUnderTest(
         lambda file, selection, options: ConvertToInstanceMethodRequest(

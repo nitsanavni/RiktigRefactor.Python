@@ -258,6 +258,10 @@ class UnrollLoopRequest(CursorRequest):
     refactoring = "unroll-loop"
 
 
+class SimplifyConstantConditionRequest(CursorRequest):
+    refactoring = "simplify-constant-condition"
+
+
 @dataclass(frozen=True)
 class ConvertToInstanceMethodRequest:
     file: str

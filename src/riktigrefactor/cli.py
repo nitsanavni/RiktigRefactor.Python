@@ -36,6 +36,7 @@ from riktigrefactor.protocol import (
     ReplaceParameterWithValueRequest,
     Result,
     ReturnFromEachBranchRequest,
+    SimplifyConstantConditionRequest,
     Success,
     UnrollLoopRequest,
     to_json,
@@ -44,6 +45,7 @@ from riktigrefactor.remove_dead_assignment import remove_dead_assignment
 from riktigrefactor.replace_parameter_with_value import replace_parameter_with_value
 from riktigrefactor.rename import rename
 from riktigrefactor.return_from_each_branch import return_from_each_branch
+from riktigrefactor.simplify_constant_condition import simplify_constant_condition
 from riktigrefactor.unroll_loop import unroll_loop
 from riktigrefactor.workspace import Workspace
 
@@ -62,6 +64,7 @@ _CURSOR_REFACTORINGS = {
     "return-from-each-branch": (ReturnFromEachBranchRequest, return_from_each_branch),
     "replace-parameter-with-value": (ReplaceParameterWithValueRequest, replace_parameter_with_value),
     "unroll-loop": (UnrollLoopRequest, unroll_loop),
+    "simplify-constant-condition": (SimplifyConstantConditionRequest, simplify_constant_condition),
 }
 
 
@@ -151,6 +154,9 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "replace-parameter-with-value", "drop a parameter that every call passes the same literal, assigning it in the body"
     )
     add_cursor_command("unroll-loop", "replace a small for loop over literal values with a copy of its body per value")
+    add_cursor_command(
+        "simplify-constant-condition", "replace an if or elif whose condition is made of literals with the branch that runs"
+    )
     inline_function_command = add_cursor_command("inline-function", "replace a call of a function with its body")
     inline_function_command.add_argument(
         "--inline-all", action="store_true", help="inline every call of the function and delete its def"

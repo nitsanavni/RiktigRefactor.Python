@@ -24,6 +24,7 @@ from riktigrefactor.protocol import (
     ReplaceParameterWithValueRequest,
     Result,
     ReturnFromEachBranchRequest,
+    SimplifyConstantConditionRequest,
     UnrollLoopRequest,
     allow_open_class_from_options,
     inline_function_options_from,
@@ -32,6 +33,7 @@ from riktigrefactor.protocol import (
 from riktigrefactor.remove_dead_assignment import remove_dead_assignment
 from riktigrefactor.replace_parameter_with_value import replace_parameter_with_value
 from riktigrefactor.return_from_each_branch import return_from_each_branch
+from riktigrefactor.simplify_constant_condition import simplify_constant_condition
 from riktigrefactor.unroll_loop import unroll_loop
 from riktigrefactor.workspace import Workspace
 
@@ -102,4 +104,5 @@ BATCH_REFACTORINGS: dict[str, BatchRefactoring] = {
     "replace-parameter-with-value": _at_cursor(ReplaceParameterWithValueRequest, replace_parameter_with_value),
     "return-from-each-branch": _at_cursor(ReturnFromEachBranchRequest, return_from_each_branch),
     "unroll-loop": _at_cursor(UnrollLoopRequest, unroll_loop),
+    "simplify-constant-condition": _at_cursor(SimplifyConstantConditionRequest, simplify_constant_condition),
 }
