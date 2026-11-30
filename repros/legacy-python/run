@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs each case: the input on the target Python, the refactoring, then the output on the target Python.
+# Usage: repros/legacy-python/run [TARGET_PYTHON]   (default 3.8; needs uv and a built .venv)
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+tool="$here/../../.venv/bin/riktig-py"
+target="${1:-3.8}"
+echo "tool runs on: $("$here/../../.venv/bin/python" -V)   target: Python $target"
+for case in "$here"/*/; do
+    name="$(basename "$case")"
+    work="$(mktemp -d)"
+    cp "$case/input.py" "$work/m.py"
+    echo; echo "=== $name"
+    echo "--- input on $target:";  (cd "$work" && uv run -q -p "$target" --no-project python -I m.py 2>&1 | tail -1) || true
+    echo "--- riktig-py $(cat "$case/command"):"
+    # shellcheck disable=SC2046
+    "$tool" $(cat "$case/command") --workspace "$work" --file m.py --apply 2>&1 | tail -2 || true
+    echo "--- diff:"; diff "$case/input.py" "$work/m.py" || true
+    echo "--- output on $target:"; (cd "$work" && uv run -q -p "$target" --no-project python -I m.py 2>&1 | tail -1) || true
+    rm -rf "$work"
+done
